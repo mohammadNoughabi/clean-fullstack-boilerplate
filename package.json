@@ -1,0 +1,58 @@
+{
+  "name": "clean-monolith",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Next.js frontend + Express API in one monorepo.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:web": "npm run dev -w @app/web",
+    "dev:api": "npm run dev -w @app/api",
+    "docker:dev": "docker compose up --build",
+    "build": "npm run build -w @app/contracts && npm run build -w @app/api && npm run build -w @app/web",
+    "build:web": "npm run build -w @app/contracts && npm run build -w @app/web",
+    "build:api": "npm run build -w @app/contracts && npm run build -w @app/api",
+    "start:web": "npm run start -w @app/web",
+    "start:api": "npm run start -w @app/api",
+    "lint": "npm run lint -w @app/web && npm run lint -w @app/api",
+    "lint:fix": "npm run lint:fix -w @app/web && npm run lint -w @app/api -- --fix",
+    "typecheck": "npm run typecheck -w @app/contracts && npm run typecheck -w @app/api && npm run typecheck -w @app/web",
+    "test": "npm run test:api && npm run test:web",
+    "test:api": "npm run test -w @app/api",
+    "test:web": "npm run test -w @app/web",
+    "test:coverage": "npm run test:coverage -w @app/api && npm run test:coverage -w @app/web",
+    "test:e2e": "npm run test:e2e -w @app/web",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "apps/web/**/*.{js,jsx,ts,tsx,mjs}": [
+      "npm exec -w @app/web -- eslint --fix",
+      "prettier --write"
+    ],
+    "apps/api/**/*.ts": [
+      "npm exec -w @app/api -- eslint --fix",
+      "prettier --write"
+    ],
+    "packages/**/*.ts": [
+      "prettier --write"
+    ],
+    "*.{json,css,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.1"
+  }
+}

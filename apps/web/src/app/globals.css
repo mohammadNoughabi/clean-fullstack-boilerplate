@@ -1,0 +1,197 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Single source of truth for colors: Tailwind generates utilities (bg-primary, ...)
+ * and exposes each token as a CSS variable on :root. Never hardcode hex values in components.
+ *
+ * Palette: #e9f5db #cfe1b9 #b5c99a #97a97c #87986a #718355, plus black/white neutrals.
+ * Semantic danger/warning are the only non-palette colors: status must stay distinguishable.
+ */
+@theme {
+  --color-background: #e9f5db;
+  --color-surface-secondary: #cfe1b9;
+  --color-surface: #b5c99a;
+  --color-accent: #97a97c;
+  --color-secondary: #87986a;
+  --color-primary: #718355;
+  --color-primary-hover: #5a6943;
+
+  --color-text: #111111;
+  --color-text-muted: #3a4530;
+  --color-border: #000000;
+  --color-white: #ffffff;
+
+  --color-success: #2f5418;
+  --color-warning: #f2b632;
+  --color-danger: #b3261e;
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Dark mode architecture: tokens are overridden here; no dark theme ships by default. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: #111a0c;
+  --color-surface-secondary: #1d2a16;
+  --color-surface: #2a3a20;
+  --color-accent: #4b5c36;
+  --color-secondary: #6f8457;
+  --color-primary: #97a97c;
+  --color-primary-hover: #b5c99a;
+  --color-text: #f1f7e8;
+  --color-text-muted: #c9d6b5;
+  --color-border: #f1f7e8;
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Brutalist building blocks. Used by components instead of repeating raw values. */
+@utility border-brutal {
+  border: 3px solid var(--color-border);
+}
+
+@utility shadow-brutal {
+  box-shadow: 6px 6px 0 0 var(--color-border);
+}
+
+@utility shadow-brutal-sm {
+  box-shadow: 3px 3px 0 0 var(--color-border);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: var(--color-primary) var(--color-surface-secondary);
+  }
+
+  body {
+    @apply bg-background text-text font-sans antialiased;
+    line-height: 1.5;
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+  }
+
+  h2 {
+    font-size: clamp(1.875rem, 4.5vw, 3.25rem);
+  }
+
+  h3 {
+    font-size: clamp(1.375rem, 3vw, 1.875rem);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-text);
+    color: var(--color-background);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-border);
+    outline-offset: 3px;
+  }
+}
+
+/* Respect users who asked for less motion. Transitions shorten rather than disappear. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Rich text (Tiptap editor and server-rendered descriptions share these styles). */
+.rte-content {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.rte-content > * + * {
+  margin-top: 0.9em;
+}
+
+.rte-content h2 {
+  font-size: 1.875rem;
+  line-height: 1.1;
+}
+
+.rte-content h3 {
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.rte-content ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+
+.rte-content ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+
+.rte-content blockquote {
+  border-left: 6px solid var(--color-border);
+  background: var(--color-surface-secondary);
+  padding: 0.75rem 1rem;
+}
+
+.rte-content pre {
+  border: 3px solid var(--color-border);
+  background: var(--color-text);
+  color: var(--color-background);
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.95rem;
+}
+
+.rte-content code {
+  border: 2px solid var(--color-border);
+  background: var(--color-surface-secondary);
+  padding: 0 0.3em;
+  font-size: 0.95em;
+}
+
+.rte-content pre code {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+.rte-content a {
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.rte-content hr {
+  border: 0;
+  border-top: 3px solid var(--color-border);
+}
+
+.rte-content :focus-visible {
+  outline: 3px solid var(--color-border);
+  outline-offset: 3px;
+}

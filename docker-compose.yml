@@ -1,0 +1,82 @@
+# Development: web (Next.js) + api (Express) with hot reload.
+# Infrastructure (MongoDB, PostgreSQL, Redis) is NOT run here; point to external services via env vars.
+#   docker compose up --build
+#   web: http://localhost:3000    api: http://localhost:5000    docs: http://localhost:5000/api-docs
+name: clean-monolith
+
+services:
+  # One-shot: installs dependencies into a shared volume and builds the shared contracts package.
+  deps:
+    image: node:22-alpine
+    working_dir: /repo
+    command: ['sh', '-c', 'npm ci && npm run build -w @app/contracts']
+    environment:
+      HUSKY: '0'
+      NPM_CONFIG_UPDATE_NOTIFIER: 'false'
+    volumes:
+      - .:/repo
+      - node-modules:/repo/node_modules
+    restart: 'no'
+
+  api:
+    image: node:22-alpine
+    working_dir: /repo
+    command: ['npm', 'run', 'dev', '-w', '@app/api']
+    ports:
+      - '5000:5000'
+    environment:
+      NODE_ENV: development
+      PORT: 5000
+      LOG_LEVEL: ${LOG_LEVEL:-debug}
+      API_DOCS_ENABLED: 'true'
+      CORS_ORIGINS: http://localhost:3000
+      COOKIE_SECURE: 'false'
+      RATE_LIMIT_MAX: '10000'
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-access-secret-change-me-0123456789abcdef}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-refresh-secret-change-me-0123456789abcdef}
+      UPLOAD_DIR: /data/uploads
+      # Optional external services. Empty = API uses its in-memory stores.
+      MONGO_URI: ${MONGO_URI:-}
+      POSTGRES_URL: ${POSTGRES_URL:-}
+      REDIS_URL: ${REDIS_URL:-}
+    volumes:
+      - .:/repo
+      - node-modules:/repo/node_modules
+      - api-uploads:/data/uploads
+    depends_on:
+      deps:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:5000/health/live']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  web:
+    image: node:22-alpine
+    working_dir: /repo
+    command: ['npm', 'run', 'dev', '-w', '@app/web', '--', '-H', '0.0.0.0', '-p', '3000']
+    ports:
+      - '3000:3000'
+    environment:
+      NODE_ENV: development
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_PUBLIC_API_URL: ''
+      API_SERVER_URL: http://api:5000
+      WATCHPACK_POLLING: 'true'
+    volumes:
+      - .:/repo
+      - node-modules:/repo/node_modules
+      - web-next:/repo/apps/web/.next
+    depends_on:
+      deps:
+        condition: service_completed_successfully
+      api:
+        condition: service_healthy
+
+volumes:
+  node-modules:
+  web-next:
+  api-uploads:
